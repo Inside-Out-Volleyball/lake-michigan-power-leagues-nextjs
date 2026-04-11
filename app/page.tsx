@@ -134,6 +134,17 @@ function formatDateRange(
 
 export default async function Home() {
   const [leagues, motd] = await Promise.all([getPowerLeagueData(), getMotd()]);
+  const scheduleLeagues = leagues.filter(
+    (league): league is PowerLeague & { scheduleLink: string } =>
+      Boolean(league.scheduleLink)
+  );
+  const scheduleLeagueChunks: (PowerLeague & { scheduleLink: string })[][] = [];
+
+  if (scheduleLeagues.length > 1) {
+    for (let i = 0; i < scheduleLeagues.length; i += 2) {
+      scheduleLeagueChunks.push(scheduleLeagues.slice(i, i + 2));
+    }
+  }
 
   if (!leagues || leagues.length === 0) {
     return (
@@ -223,14 +234,15 @@ export default async function Home() {
         <div className="max-w-7xl mx-auto px-4">
           {/* Navigation Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Two small schedule cards stacked within a single grid cell */}
-            {(() => {
-              const scheduleLeagues = leagues.filter((l) => !!l.scheduleLink);
-              const chunks: (typeof scheduleLeagues)[] = [];
-              for (let i = 0; i < scheduleLeagues.length; i += 2) {
-                chunks.push(scheduleLeagues.slice(i, i + 2));
-              }
-              return chunks.map((chunk, ci) => (
+            {/* Show one default-size schedule card or stacked small cards */}
+            {scheduleLeagues.length === 1 ? (
+              <Card
+                title={`${scheduleLeagues[0].shortName} Schedule`}
+                link={scheduleLeagues[0].scheduleLink}
+                forceOrange
+              />
+            ) : (
+              scheduleLeagueChunks.map((chunk, ci) => (
                 <div
                   key={`schedule-group-${ci}`}
                   className="flex flex-col gap-4"
@@ -239,13 +251,13 @@ export default async function Home() {
                     <Card
                       key={`schedule-${ci}-${idx}`}
                       title={`${l.shortName} Schedule`}
-                      link={l.scheduleLink as string}
+                      link={l.scheduleLink}
                       size="small"
                     />
                   ))}
                 </div>
-              ));
-            })()}
+              ))
+            )}
 
             {leagues[0]?.hotelInfoLink && (
               <Card title="Hotel Information" link={leagues[0].hotelInfoLink} />
