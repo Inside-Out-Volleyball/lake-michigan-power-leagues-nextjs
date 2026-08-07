@@ -146,6 +146,21 @@ export default async function Home() {
     }
   }
 
+  // Spring registration is hidden for now until it's ready to be announced
+  const registrationLeagues = leagues.filter(
+    (league): league is PowerLeague & { registrationLink: string } =>
+      Boolean(league.registrationLink) && !league.shortName?.startsWith("Spring")
+  );
+  const registrationLeagueChunks: (PowerLeague & {
+    registrationLink: string;
+  })[][] = [];
+
+  if (registrationLeagues.length > 1) {
+    for (let i = 0; i < registrationLeagues.length; i += 2) {
+      registrationLeagueChunks.push(registrationLeagues.slice(i, i + 2));
+    }
+  }
+
   if (!leagues || leagues.length === 0) {
     return (
       <div className="min-h-screen bg-linear-to-b from-gray-50 to-white">
@@ -252,6 +267,31 @@ export default async function Home() {
                       key={`schedule-${ci}-${idx}`}
                       title={`${l.shortName} Schedule`}
                       link={l.scheduleLink}
+                      size="small"
+                    />
+                  ))}
+                </div>
+              ))
+            )}
+
+            {/* Show one default-size registration card or stacked small cards */}
+            {registrationLeagues.length === 1 ? (
+              <Card
+                title={`${registrationLeagues[0].shortName} Registration`}
+                link={registrationLeagues[0].registrationLink}
+                forceOrange
+              />
+            ) : (
+              registrationLeagueChunks.map((chunk, ci) => (
+                <div
+                  key={`registration-group-${ci}`}
+                  className="flex flex-col gap-4"
+                >
+                  {chunk.map((l, idx) => (
+                    <Card
+                      key={`registration-${ci}-${idx}`}
+                      title={`${l.shortName} Registration`}
+                      link={l.registrationLink}
                       size="small"
                     />
                   ))}
