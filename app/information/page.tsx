@@ -1,24 +1,38 @@
 'use client';
 
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
+import VolleyStationGuide from "@/app/components/VolleyStationGuide";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
 import PageHeader from "@/app/components/PageHeader";
 import WaveDivider from "@/app/components/WaveDivider";
 import { previousWinners } from "@/app/data/previousWinners";
 
-type Section = 'rulebook' | 'aau' | 'facility-rules' | 'inclement-weather' | 'previous-winners';
+type Section = 'rulebook' | 'volleystation' | 'aau' | 'facility-rules' | 'inclement-weather' | 'previous-winners';
+
+const navigationItems: { id: Section; label: string }[] = [
+  { id: 'rulebook', label: 'RULEBOOK' },
+  { id: 'volleystation', label: 'VOLLEYSTATION SCORING' },
+  { id: 'aau', label: 'AAU AGE DEFINITIONS' },
+  { id: 'facility-rules', label: 'FACILITY RULES' },
+  { id: 'inclement-weather', label: 'INCLEMENT WEATHER POLICY' },
+  { id: 'previous-winners', label: 'PREVIOUS WINNERS' },
+];
+
+// The open section lives in the URL hash, so each one can be linked to directly.
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+
+function showSection(section: Section) {
+  window.history.replaceState(null, '', `#${section}`);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
 
 export default function InformationPage() {
-  const [activeSection, setActiveSection] = useState<Section>('rulebook');
-
-  const navigationItems = [
-    { id: 'rulebook' as Section, label: 'RULEBOOK' },
-    { id: 'aau' as Section, label: 'AAU AGE DEFINITIONS' },
-    { id: 'facility-rules' as Section, label: 'FACILITY RULES' },
-    { id: 'inclement-weather' as Section, label: 'INCLEMENT WEATHER POLICY' },
-    { id: 'previous-winners' as Section, label: 'PREVIOUS WINNERS' },
-  ];
+  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash.slice(1), () => '');
+  const activeSection: Section = navigationItems.find((item) => item.id === hash)?.id ?? 'rulebook';
 
   return (
     <div className="min-h-screen bg-linear-to-b from-gray-50 to-white">
@@ -37,7 +51,7 @@ export default function InformationPage() {
               {navigationItems.map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setActiveSection(item.id)}
+                  onClick={() => showSection(item.id)}
                   className={`w-full px-4 py-3 text-left font-semibold text-sm transition-colors border-b border-orange-100 last:border-b-0 ${
                     activeSection === item.id
                       ? 'bg-orange-600 text-white'
@@ -127,10 +141,12 @@ export default function InformationPage() {
                       the work table.
                     </p>
                     <p>
-                      <span className="font-bold text-red-800">5. Electronic Devices:</span> No cell phones or electronic devices allowed at the work table. If a player(s) 
-                      is found to be using a cell phone while working at the table the official or 
-                      tournament director may sanction that team up to a 10 point penalty which would be 
-                      applied to that team&apos;s next match.
+                      <span className="font-bold text-red-800">5. Electronic Devices:</span> No cell phones or electronic devices allowed at the work table, except the one device
+                      the scorekeeper is using to score the match with the{' '}
+                      <a href="#volleystation"className="font-semibold text-orange-700 underline">VolleyStation Score app</a>.
+                      If a player(s) is found to be using any other device, or using the scoring device for anything
+                      other than scoring, while working at the table the official or tournament director may sanction
+                      that team up to a 10 point penalty which would be applied to that team&apos;s next match.
                     </p>
                   </div>
                 </section>
@@ -174,6 +190,9 @@ export default function InformationPage() {
                 </section>
               </div>
             )}
+
+            {/* VolleyStation Scoring Guide */}
+            {activeSection === 'volleystation' && <VolleyStationGuide />}
 
             {/* AAU Age Definitions */}
             {activeSection === 'aau' && (
