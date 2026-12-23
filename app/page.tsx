@@ -6,6 +6,7 @@ import PageHeader from "./components/PageHeader";
 import WaveDivider from "./components/WaveDivider";
 import Card from "./components/Card";
 import { client } from "../src/sanity/client";
+import { showRegistration } from "../src/lib/registration";
 
 // Revalidate page every 5 minutes (ISR - Incremental Static Regeneration)
 export const revalidate = 300;
@@ -149,7 +150,8 @@ export default async function Home() {
   // Spring registration is hidden for now until it's ready to be announced
   const registrationLeagues = leagues.filter(
     (league): league is PowerLeague & { registrationLink: string } =>
-      Boolean(league.registrationLink) && !league.shortName?.startsWith("Spring")
+      showRegistration(league) &&
+      !league.shortName?.startsWith("Spring")
   );
   const registrationLeagueChunks: (PowerLeague & {
     registrationLink: string;
@@ -357,7 +359,7 @@ export default async function Home() {
                         </div>
                       </div>
                     )}
-                    {leagueData.registrationLink && (
+                    {showRegistration(leagueData) && (
                       <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-orange-300 rounded-lg overflow-hidden">
                         <div className="p-4 bg-orange-50 font-bold border-r-2 border-orange-300 text-orange-900">
                           REGISTRATION:
