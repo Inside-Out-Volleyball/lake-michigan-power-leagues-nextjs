@@ -1,32 +1,25 @@
 import { MetadataRoute } from 'next'
- 
+import { SITE_URL } from '../src/lib/site'
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www.lakeshorevolleyfest.com'
-  
   return [
     {
-      url: baseUrl,
+      url: SITE_URL,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
-      url: `${baseUrl}/tournament-information`,
+      url: `${SITE_URL}/information`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/locations`,
+      url: `${SITE_URL}/locations`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/livestream`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
     },
   ]
 }
