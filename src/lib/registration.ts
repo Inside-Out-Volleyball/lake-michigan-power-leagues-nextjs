@@ -4,9 +4,9 @@ interface RegistrationInfo {
   entryDeadline?: string | null;
 }
 
-// A registration link is hidden only once the league's schedule is posted AND
+// A home page registration card is hidden only once the league's schedule is posted AND
 // its entry deadline has passed (end of day, Michigan time). Leagues missing
-// either one keep showing the link until it is removed in Sanity.
+// either one keep showing the card until the link is removed in Sanity.
 export function showRegistration(
   league: RegistrationInfo,
   now: Date = new Date()

@@ -359,7 +359,7 @@ export default async function Home() {
                         </div>
                       </div>
                     )}
-                    {showRegistration(leagueData) && (
+                    {leagueData.registrationLink && (
                       <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-orange-300 rounded-lg overflow-hidden">
                         <div className="p-4 bg-orange-50 font-bold border-r-2 border-orange-300 text-orange-900">
                           REGISTRATION:

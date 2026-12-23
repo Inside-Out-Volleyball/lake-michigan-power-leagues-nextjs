@@ -12,7 +12,6 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [leagues, setLeagues] = useState<PowerLeague[]>([]);
-  const [leaguesLoaded, setLeaguesLoaded] = useState(false);
   const registrationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,8 +29,6 @@ export default function Navbar() {
       } catch (error) {
         console.error("Error fetching leagues:", error);
         setLeagues([]);
-      } finally {
-        setLeaguesLoaded(true);
       }
     };
 
@@ -111,7 +108,7 @@ export default function Navbar() {
                         ) : null
                       )
                     ) : (
-                      <div className="px-4 py-2 text-gray-500 text-sm">{leaguesLoaded ? "No open registrations" : "Loading leagues..."}</div>
+                      <div className="px-4 py-2 text-gray-500 text-sm">Loading leagues...</div>
                     )}
                   </div>
                 </div>
@@ -179,7 +176,7 @@ export default function Navbar() {
                       ) : null
                     )
                   ) : (
-                    <div className="px-4 py-2 text-gray-500 text-sm">{leaguesLoaded ? "No open registrations" : "Loading leagues..."}</div>
+                    <div className="px-4 py-2 text-gray-500 text-sm">Loading leagues...</div>
                   )}
                 </div>
               )}
